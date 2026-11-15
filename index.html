@@ -11,7 +11,6 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/localforage/1.10.0/localforage.min.js"></script>
     
     <style>
-        /* 기존 CSS와 완벽히 동일 (생략 없이 전체 포함) */
         :root {
             --primary-color: #2B6CB0;     
             --bg-color: #F8FAFC;          
@@ -639,18 +638,17 @@
         }
 
         .note-main-number {
-    font-size: 17px;
-    font-weight: 400; /* 400을 700(또는 600)으로 변경하여 굵게 처리 */
-    color: #1A202C;  /* font-color 오타를 올바른 color 속성으로 수정 */
-    display: inline-block;
-    margin-top: 8px;
-}
-
+            font-size: 17px;
+            font-weight: 400;
+            color: #1A202C;
+            display: inline-block;
+            margin-top: 8px;
         }
+
         .note-sub-number {
             font-size: 17px;
             font-weight: 400;
-            font-color: #ffffff;
+            color: #1A202C;
             display: inline-block;
             margin-top: 6px;
         }
@@ -1321,21 +1319,17 @@
 
     <script>
         // =========================================================================
-        // 🚀 [추가됨] localForage 메모리 캐시 래퍼 (동기 처리 유지 & 비동기 저장)
-        // 기존 localStorage의 동기적(Synchronous) 특성을 유지하기 위해 앱 시작 시 
-        // IndexedDB의 데이터를 모두 메모리로 복사해두고 사용합니다.
+        // 🚀 localForage 메모리 캐시 래퍼 (동기 처리 유지 & 비동기 저장)
         // =========================================================================
         const AppStorage = {
             cache: {},
             init: async function() {
                 try {
-                    // IndexedDB로 기본 설정
                     localforage.config({
                         name: 'MiracleAudioBook',
                         storeName: 'app_data'
                     });
                     
-                    // DB의 모든 데이터를 메모리(cache)로 불러옴
                     await localforage.iterate((value, key) => {
                         this.cache[key] = value;
                     });
@@ -1344,11 +1338,11 @@
                 }
             },
             getItem: function(key) {
-                return this.cache[key] || null; // 동기 방식 (기존 코드 호환)
+                return this.cache[key] || null;
             },
             setItem: async function(key, value) {
                 this.cache[key] = String(value); 
-                await localforage.setItem(key, String(value)); // DB에도 비동기 저장
+                await localforage.setItem(key, String(value));
             },
             removeItem: async function(key) {
                 delete this.cache[key];
@@ -1378,14 +1372,12 @@
             return `<span style="flex-grow:1;">${title}</span>`;
         }
 
-        // 🚀 localStorage -> AppStorage 변경됨
         function getCheckIconHtml(id) {
             const isChecked = AppStorage.getItem(id + "_checked") === 'true';
             return `<span class="toc-check-icon" id="check-icon-${id}">${isChecked ? '✔️' : ''}</span>`;
         }
 
         const tocData = [
-            // (내용 생략: 기존 tocData 배열과 100% 동일하게 유지합니다)
             {
                 title: "교과서",
                 sublist: [
@@ -1812,7 +1804,6 @@
             updateAllChecks();
         }
 
-        // (renderSubItem, renderDeepSubItem 유지 - 내부 getCheckIconHtml() 호출은 그대로 둠)
         function renderSubItem(subItem, subIdx, parentIndex, parentUl, getNextIndex, sectionName) {
             const subId = `audio_${getNextIndex()}`;
             const isObject = typeof subItem === 'object' && subItem !== null && !Array.isArray(subItem);
@@ -1979,7 +1970,7 @@
                         subListUl.appendChild(preLi);
                     });
 
-if (i >= 362 && i <= 365) {
+                    if (i >= 362 && i <= 365) {
                         continue;
                     }
 
@@ -1990,23 +1981,21 @@ if (i >= 362 && i <= 365) {
 
                     const lessonId = `audio_${getNextIndex()}`;
                     
-// ✅ 지정한 과(2, 72, 73)만 배열 안에 적어줍니다.
-if ([72,73,75,76,78,79].includes(i)) {
-    editableChapters.push({ 
-        id: lessonId, 
-        title: lessonTitle, 
-        playlist: [`${lessonId}_1.mp3`, `${lessonId}_2.mp3`], 
-        section: sectionName 
-    });
-} else {
-    // 따로 표시하지 않은 나머지 모든 과는 하나의 단일 파일로 처리
-    editableChapters.push({ 
-        id: lessonId, 
-        title: lessonTitle, 
-        audioFile: `${lessonId}.mp3`, 
-        section: sectionName 
-    });
-}
+                    if ([72,73,75,76,78,79].includes(i)) {
+                        editableChapters.push({ 
+                            id: lessonId, 
+                            title: lessonTitle, 
+                            playlist: [`${lessonId}_1.mp3`, `${lessonId}_2.mp3`], 
+                            section: sectionName 
+                        });
+                    } else {
+                        editableChapters.push({ 
+                            id: lessonId, 
+                            title: lessonTitle, 
+                            audioFile: `${lessonId}.mp3`, 
+                            section: sectionName 
+                        });
+                    }
 
                     const subLi = document.createElement('li');
                     subLi.className = 'toc-item';
@@ -2225,20 +2214,82 @@ if ([72,73,75,76,78,79].includes(i)) {
             });
         }
 
+        // =====================================================================
+        // 🚀 마지막으로 읽었던 페이지 복원 함수
+        // =====================================================================
+        function restoreLastReadPage() {
+            const savedId = AppStorage.getItem("last_read_chapter_id");
+            const savedTab = AppStorage.getItem("last_active_tab");
+
+            if (savedId) {
+                const chapterObj = editableChapters.find(c => c.id === savedId);
+                if (chapterObj) {
+                    // 1. 해당 항목이 속한 상단 탭 활성화
+                    const sectionToTabMap = {
+                        "교과서": "tab-textbook",
+                        "연습서 1부": "tab-wb1",
+                        "연습서 2부": "tab-wb2",
+                        "부록": "tab-appendix"
+                    };
+                    const targetTabId = sectionToTabMap[chapterObj.section];
+                    if (targetTabId) {
+                        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                        const targetBtn = document.querySelector(`.tab-btn[data-target="${targetTabId}"]`);
+                        const targetContent = document.getElementById(targetTabId);
+                        if (targetBtn) targetBtn.classList.add('active');
+                        if (targetContent) targetContent.classList.add('active');
+                    }
+
+                    // 2. 뒤쪽 목차 화면의 상위 폴더들도 자동으로 펼쳐두기
+                    const checkIcon = document.getElementById(`check-icon-${savedId}`);
+                    if (checkIcon) {
+                        const tocItem = checkIcon.closest('.toc-item');
+                        if (tocItem) {
+                            let parentSubList = tocItem.closest('.sub-list');
+                            while (parentSubList) {
+                                parentSubList.classList.add('open');
+                                const folderContainer = parentSubList.previousElementSibling;
+                                if (folderContainer && folderContainer.classList.contains('folder-title-container')) {
+                                    const arrow = folderContainer.querySelector('.folder-arrow');
+                                    if (arrow) arrow.textContent = '▲';
+                                }
+                                parentSubList = parentSubList.parentElement ? parentSubList.parentElement.closest('.sub-list') : null;
+                            }
+                            tocItem.scrollIntoView({ block: 'center' });
+                        }
+                    }
+
+                    // 3. 마지막으로 읽던 본문 창 바로 열기
+                    openReadModal(chapterObj.title, chapterObj.id);
+                    return;
+                }
+            }
+
+            // 읽던 본문이 없는 경우 마지막으로 보던 탭만 복원
+            if (savedTab) {
+                const targetBtn = document.querySelector(`.tab-btn[data-target="${savedTab}"]`);
+                const targetContent = document.getElementById(savedTab);
+                if (targetBtn && targetContent) {
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    targetBtn.classList.add('active');
+                    targetContent.classList.add('active');
+                }
+            }
+        }
+
 
         // =====================================================================
         // 🚀 앱 진입점 (Bootstrap): AppStorage를 초기화한 후에 모든 UI 이벤트 세팅
         // =====================================================================
         async function bootstrapApp() {
-            // DB 데이터를 메모리로 로드
             await AppStorage.init();
-            
-            // 로딩 오버레이 제거
             document.getElementById('app-loading').style.display = 'none';
             
-            // UI 그리기 (메모리 캐시 사용)
             buildTOC();
             initUIEvents();
+            restoreLastReadPage();
         }
 
         // =====================================================================
@@ -2250,8 +2301,10 @@ if ([72,73,75,76,78,79].includes(i)) {
                     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
                     document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
                     
+                    const targetTab = btn.getAttribute('data-target');
                     btn.classList.add('active');
-                    document.getElementById(btn.getAttribute('data-target')).classList.add('active');
+                    document.getElementById(targetTab).classList.add('active');
+                    AppStorage.setItem("last_active_tab", targetTab);
                 });
             });
 
@@ -2276,7 +2329,6 @@ if ([72,73,75,76,78,79].includes(i)) {
                 "목차를 선택하세요"
             );
 
-            // 🚀 localStorage -> AppStorage
             function loadGeneralEditData() {
                 document.getElementById('edit-note-textarea').value = AppStorage.getItem(generalSelectedId + "_note") || "";
                 document.getElementById('edit-summary-textarea').value = AppStorage.getItem(generalSelectedId + "_summary") || "";
@@ -2321,7 +2373,6 @@ if ([72,73,75,76,78,79].includes(i)) {
             const rel2Dropdown = setupCustomDropdown('custom-dropdown-rel2', relItemsWithNone, (id) => { rel2Id = id; }, "- 관련 교과서 선택 안함 -");
             const rel3Dropdown = setupCustomDropdown('custom-dropdown-rel3', relItemsWithNone, (id) => { rel3Id = id; }, "- 관련 교과서 선택 안함 -");
 
-            // 🚀 localStorage -> AppStorage
             function loadWbEditData() {
                 document.getElementById('wb-note-textarea').value = AppStorage.getItem(wbSelectedId + "_note") || "";
                 document.getElementById('wb-summary-textarea').value = AppStorage.getItem(wbSelectedId + "_summary") || "";
@@ -2352,7 +2403,6 @@ if ([72,73,75,76,78,79].includes(i)) {
                 document.getElementById('wb-edit-modal-overlay').style.display = 'none';
             });
 
-            // 🚀 비동기(async) 로직 추가 
             document.getElementById('reset-general-btn').addEventListener('click', async () => {
                 if (confirm("교과서 및 부록의 모든 학습 진행상황(체크 표시)을 초기화하시겠습니까?\n(작성하신 노트는 삭제되지 않습니다.)")) {
                     for (const ch of editableChapters) {
@@ -2367,7 +2417,6 @@ if ([72,73,75,76,78,79].includes(i)) {
                 }
             });
 
-            // 🚀 비동기(async) 로직 추가
             document.getElementById('reset-wb-btn').addEventListener('click', async () => {
                 if (confirm("연습서의 모든 학습 진행상황(체크 표시)을 초기화하시겠습니까?\n(작성하신 노트는 삭제되지 않습니다.)")) {
                     for (const ch of editableChapters) {
@@ -2382,9 +2431,6 @@ if ([72,73,75,76,78,79].includes(i)) {
                 }
             });
 
-            // --- 오디오 플레이어 로직 및 UI 이벤트 바인딩 ---
-            // (이하 DOM 엘리먼트 가져오는 코드는 유지)
-            
             // 재생 컨트롤 버튼들
             playBtnEl.addEventListener('click', () => { readAudioPlayer.play(); });
             pauseBtnEl.addEventListener('click', () => { readAudioPlayer.pause(); });
@@ -2518,7 +2564,6 @@ if ([72,73,75,76,78,79].includes(i)) {
                 }
             });
 
-            // 🚀 비동기 저장 적용
             document.getElementById('modal-check-btn').addEventListener('click', async () => {
                 if (!currentOpenedReadId) return;
                 
@@ -2577,7 +2622,6 @@ if ([72,73,75,76,78,79].includes(i)) {
                 }
             });
 
-            // 🚀 비동기 저장 적용
             document.getElementById('save-btn').addEventListener('click', async () => {
                 if (!generalSelectedId) return;
                 const note = document.getElementById('edit-note-textarea').value;
@@ -2616,7 +2660,6 @@ if ([72,73,75,76,78,79].includes(i)) {
                 geminiModal.style.display = 'none';
             });
 
-            // 🚀 비동기 저장 적용
             document.getElementById('save-gemini-btn').addEventListener('click', async () => {
                 const prompt = document.getElementById('gemini-prompt-textarea').value;
                 if (activeGeminiType === 'general') {
@@ -2641,7 +2684,6 @@ if ([72,73,75,76,78,79].includes(i)) {
                 });
             });
 
-            // 🚀 비동기 저장 적용
             document.getElementById('save-wb-btn').addEventListener('click', async () => {
                 if (!wbSelectedId) return;
                 const note = document.getElementById('wb-note-textarea').value;
@@ -2676,11 +2718,9 @@ if ([72,73,75,76,78,79].includes(i)) {
                 });
             });
             
-            // 🚀 백업: localStorage 순회 -> AppStorage.keys() 사용
             document.getElementById('backup-note-btn').addEventListener('click', () => handleBackup(false));
             document.getElementById('backup-summary-btn').addEventListener('click', () => handleBackup(true));
             
-            // 🚀 복원 로직 연결
             document.getElementById('restore-note-input').addEventListener('change', (e) => handleRestore(e, false));
             document.getElementById('restore-summary-input').addEventListener('change', (e) => handleRestore(e, true));
 
@@ -2957,8 +2997,10 @@ if ([72,73,75,76,78,79].includes(i)) {
             document.getElementById('read-modal-title').textContent = title;
             currentOpenedReadId = id;
             
+            // 🚀 마지막으로 읽은 페이지 ID 저장
+            AppStorage.setItem("last_read_chapter_id", id);
+            
             const checkBtn = document.getElementById('modal-check-btn');
-            // 🚀 localStorage -> AppStorage
             if (AppStorage.getItem(id + "_checked") === 'true') {
                 checkBtn.classList.add('checked');
             } else {
@@ -3000,7 +3042,6 @@ if ([72,73,75,76,78,79].includes(i)) {
                 return lines.join('<br>');
             };
 
-            // 🚀 localStorage -> AppStorage
             const savedNote = AppStorage.getItem(id + "_note");
             const noteEl = document.getElementById('read-note-content');
             if (savedNote && savedNote.trim() !== "") {
@@ -3226,7 +3267,6 @@ if ([72,73,75,76,78,79].includes(i)) {
             }
         }
 
-        // 🚀 비동기(async) 백업 
         async function handleBackup(isSummary) {
             const backupData = {};
             backupData["global_gemini_prompt_general"] = AppStorage.getItem("global_gemini_prompt_general") || "";
@@ -3282,7 +3322,6 @@ if ([72,73,75,76,78,79].includes(i)) {
             showToast("기기에서 공유를 지원하지 않아 파일로 다운로드되었습니다.");
         }
 
-        // 🚀 비동기(async) 복원
         function handleRestore(event, isSummary) {
             const file = event.target.files[0];
             if (!file) return;
@@ -3311,12 +3350,10 @@ if ([72,73,75,76,78,79].includes(i)) {
                             }
                         }
                         
-                        // 비동기로 DB에서 삭제
                         for (const k of keysToRemove) {
                             await AppStorage.removeItem(k);
                         }
 
-                        // 비동기로 DB에 저장
                         for (const [key, value] of Object.entries(restoredData)) {
                             await AppStorage.setItem(key, value);
                         }
@@ -3371,4 +3408,3 @@ if ([72,73,75,76,78,79].includes(i)) {
     </script>
 </body>
 </html>
-
