@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>기적수업 오디오북</title>
+    <link rel="apple-touch-icon" sizes="180x180" href="./images/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="180x180" href="./images/apple-touch-icon.png">
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+    <link rel="stylesheet" href="./css/main.css">
+    <link rel="stylesheet" href="./css/audio-player.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/localforage/1.10.0/localforage.min.js"></script>
+</head>
+<body>
+    <div id="app-loading">기적수업 오디오북을 불러오는 중...</div>
+
+    <div class="custom-alert-overlay" id="custom-alert-overlay">
+        <div class="custom-alert-box">
+            <div class="custom-alert-message" id="custom-alert-message"></div>
+            <button class="custom-alert-ok" id="custom-alert-ok-btn">확인</button>
+        </div>
+    </div>
+
+    <header class="hero-header">
+        <div class="hero-left-deco">
+            <div class="hero-emblem" aria-hidden="true">
+                <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+                    <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+                </svg>
+            </div>
+        </div>
+        <div class="hero-center">
+            <h1 class="hero-title">
+                <span class="hero-sparkle" aria-hidden="true">
+                    <svg class="ui-ico" style="width:15px;height:15px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3l1.9 5.8L20 10.7l-5.8 1.9L12 18.4l-1.9-5.8L4 10.7l5.8-1.9z"/>
+                    </svg>
+                </span>
+                기적수업 오디오북
+                <span class="hero-sparkle" aria-hidden="true">
+                    <svg class="ui-ico" style="width:15px;height:15px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3l1.9 5.8L20 10.7l-5.8 1.9L12 18.4l-1.9-5.8L4 10.7l5.8-1.9z"/>
+                    </svg>
+                </span>
+            </h1>
+            <div class="hero-subtitle">A Course in Miracles Audiobook · Premium Edition</div>
+        </div>
+        <button id="header-settings-btn" class="header-settings-btn" aria-label="설정">
+            <svg class="ui-ico" style="width:21px;height:21px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06-.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+        </button>
+    </header>
+
+    <div class="desktop-body-row">
+        <nav class="desktop-section-rail" id="desktop-section-rail" aria-label="섹션 탭">
+            <button type="button" class="folder-tab-btn active" data-section="교과서">교과서</button>
+            <button type="button" class="folder-tab-btn" data-section="연습서 1부">연습서 1부</button>
+            <button type="button" class="folder-tab-btn" data-section="연습서 2부">연습서 2부</button>
+            <button type="button" class="folder-tab-btn" data-section="부록">부록</button>
+        </nav>
+
+        <aside class="desktop-group-sidebar" id="desktop-group-sidebar" aria-label="장 목록"></aside>
+
+        <div class="desktop-content-shell">
+            <div class="top-nav-wrapper">
+                <div class="folder-tabs" id="folder-tabs">
+                    <button class="folder-tab-btn active" data-section="교과서">교과서</button>
+                    <button class="folder-tab-btn" data-section="연습서 1부">연습서 1부</button>
+                    <button class="folder-tab-btn" data-section="연습서 2부">연습서 2부</button>
+                    <button class="folder-tab-btn" data-section="부록">부록</button>
+                </div>
+            </div>
+            <div class="dark-card-bar" id="dark-card-bar"></div>
+
+            <div class="main-workspace">
+                <div class="drawer-backdrop" id="drawer-backdrop"></div>
+
+                <aside class="sidebar-panel" id="sidebar-panel">
+                    <div class="sidebar-header">
+                        <div class="sidebar-title-row">
+                            <h2 class="sidebar-title" id="sidebar-title">교과서 목차</h2>
+                            <div class="sidebar-header-actions">
+                                <span class="progress-badge" id="sidebar-progress-badge">완료 0 / 0</span>
+                                <button class="drawer-close-btn" id="drawer-close-btn" aria-label="닫기">
+                                    <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <input type="text" class="sidebar-search-input" id="sidebar-search-input" placeholder="목차 및 장 검색...">
+                    </div>
+                    <div class="sidebar-list" id="sidebar-list"></div>
+                </aside>
+
+                <main class="reader-panel">
+                    <div class="reader-header">
+                        <div class="map-bar" id="inline-player-bar">
+                            <audio id="read-audio-player" preload="metadata" playsinline></audio>
+                            <div class="map-controls">
+                                <button type="button" class="map-btn map-btn--svg" id="audio-prev-track-btn" aria-label="이전 음성">
+                                    <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                                        <text x="18" y="15" text-anchor="middle" font-size="11" font-weight="800" fill="currentColor" stroke="none">P</text>
+                                        <path d="M27 25H10" stroke-width="2.4"/><path d="M15 20l-5 5 5 5" stroke-width="2.4"/>
+                                    </svg>
+                                </button>
+                                <button type="button" class="map-btn map-btn--svg" id="audio-backward-btn" aria-label="10초 뒤로">
+                                    <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M10.5 14.5A8.5 8.5 0 1 1 10 21.5" stroke-width="2.2"/><path d="M9.5 10.5v4.5h4.5" stroke-width="2.2"/>
+                                        <text x="18.5" y="23.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="currentColor" stroke="none">10</text>
+                                    </svg>
+                                </button>
+                                <button type="button" class="map-btn map-btn--play" id="audio-play-btn" aria-label="재생">
+                                    <svg viewBox="0 0 24 24" fill="#FDE68A"><path d="M7.5 5.5v13l11-6.5-11-6.5z"/></svg>
+                                </button>
+                                <button type="button" class="map-btn map-btn--play" id="audio-pause-btn" aria-label="일시정지" style="display:none;">
+                                    <svg viewBox="0 0 24 24" fill="#FDE68A"><rect x="6.5" y="5.5" width="4" height="13" rx="1"/><rect x="13.5" y="5.5" width="4" height="13" rx="1"/></svg>
+                                </button>
+                                <button type="button" class="map-btn" id="audio-stop-btn" aria-label="정지">
+                                    <svg class="ui-ico" style="width:14px;height:14px;" viewBox="0 0 24 24" fill="#334155"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+                                </button>
+                                <button type="button" class="map-btn map-btn--svg" id="audio-forward-btn" aria-label="10초 앞으로">
+                                    <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M25.5 14.5A8.5 8.5 0 1 0 26 21.5" stroke-width="2.2"/><path d="M26.5 10.5v4.5H22" stroke-width="2.2"/>
+                                        <text x="17.5" y="23.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="currentColor" stroke="none">10</text>
+                                    </svg>
+                                </button>
+                                <button type="button" class="map-btn map-btn--svg" id="audio-next-track-btn" aria-label="다음 음성">
+                                    <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                                        <text x="18" y="15" text-anchor="middle" font-size="11" font-weight="800" fill="currentColor" stroke="none">N</text>
+                                        <path d="M9 25h17" stroke-width="2.4"/><path d="M21 20l5 5-5 5" stroke-width="2.4"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="map-progress-wrap">
+                                <span class="map-time" id="audio-current-time">00:00</span>
+                                <div class="map-range-container">
+                                    <div class="map-range-fill" id="audio-progress-bar"></div>
+                                    <input type="range" class="map-range-input" id="audio-progress-slider" value="0" min="0" max="100" step="0.1" aria-label="재생 위치">
+                                </div>
+                                <span class="map-time" id="audio-duration">00:00</span>
+                            </div>
+                            <span class="map-status" id="player-status-text">대기 중</span>
+                        </div>
+
+                        <div class="reader-subtabs">
+                            <div class="reader-subtabs-left">
+                                <button type="button" class="subtab-btn active" data-pane="pane-note" aria-label="본문내용">
+                                    <span class="btn-icon" aria-hidden="true">
+                                        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>
+                                        </svg>
+                                    </span>
+                                    <span class="btn-label">본문내용</span>
+                                </button>
+                                <button type="button" class="subtab-btn" data-pane="pane-summary" aria-label="제미나이">
+                                    <span class="btn-icon" aria-hidden="true">
+                                        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M12 3l1.8 5.4L19 10.2l-5.2 1.8L12 17.4l-1.8-5.4L5 10.2l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>
+                                        </svg>
+                                    </span>
+                                    <span class="btn-label">제미나이</span>
+                                </button>
+                                <button type="button" class="subtab-btn" data-pane="pane-practice" aria-label="나의 정리">
+                                    <span class="btn-icon" aria-hidden="true">
+                                        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="14" y2="11"/>
+                                        </svg>
+                                    </span>
+                                    <span class="btn-label">나의 정리</span>
+                                </button>
+                                <button type="button" class="reader-action-btn" id="reader-check-btn" aria-label="완료 체크">
+                                    <span class="btn-icon" aria-hidden="true">
+                                        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                    </span>
+                                    <span class="btn-label">완료</span>
+                                </button>
+                                <button type="button" class="reader-action-btn btn-edit" id="reader-inline-edit-btn" aria-label="편집">
+                                    <span class="btn-icon" aria-hidden="true">
+                                        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                                    </span>
+                                    <span class="btn-label">편집</span>
+                                </button>
+                                <button type="button" class="reader-action-btn btn-return-wb" id="reader-return-wb-btn" aria-label="이전 연습서로 돌아가기" style="display:none;">
+                                    <span class="btn-icon" aria-hidden="true">
+                                        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+                                    </span>
+                                    <span class="btn-label">복귀</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="reader-sticky-title" id="reader-sticky-title"></div>
+
+                    <div class="reader-body" id="reader-body">
+                        <div id="pane-note" class="reader-content-pane active">작성된 노트가 없습니다.</div>
+                        <div id="pane-summary" class="reader-content-pane">작성된 정리가 없습니다.</div>
+                        <div id="pane-practice" class="reader-content-pane">작성된 실천하기 내용이 없습니다.</div>
+                        <div id="read-related-section" class="related-section" style="display: none;">
+                            <h3>함께 읽으면 좋은 교과서 <button id="return-audio-btn" class="return-audio-btn" style="display:none;">본문 오디오로 복귀</button></h3>
+                            <div id="related-list"></div>
+                        </div>
+                    </div>
+
+                    <button type="button" class="edge-nav-zone left" id="edge-prev-btn" aria-label="이전 과"></button>
+                    <button type="button" class="edge-nav-zone right" id="edge-next-btn" aria-label="다음 과"></button>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-edit-bar hidden" id="bottom-edit-bar">
+        <div class="bar-header">
+            <span class="bar-title">편집 및 백업 도구</span>
+            <button class="bar-close-btn" id="close-bar-btn" aria-label="메뉴 숨기기">
+                <svg class="ui-ico" style="width:13px;height:13px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        <div class="bottom-bar-row half-split">
+            <button id="open-general-edit-btn" class="btn-general-edit">일반편집</button>
+            <button id="reset-general-btn" class="rst-btn">처음부터</button>
+        </div>
+        <div class="bottom-bar-row half-split">
+            <button id="open-wb-edit-btn" class="btn-wb-edit">연습서편집</button>
+            <button id="reset-wb-btn" class="rst-btn">처음부터</button>
+        </div>
+        <div class="bottom-bar-row">
+            <button id="backup-note-btn" class="btn-backup-note">본문백업</button>
+            <label for="restore-note-input" class="btn-restore-note">본문복원</label>
+            <input type="file" id="restore-note-input" accept=".json" style="display:none;">
+            <button id="backup-summary-btn" class="btn-backup-summary">정리백업</button>
+            <label for="restore-summary-input" class="btn-restore-summary">정리복원</label>
+            <input type="file" id="restore-summary-input" accept=".json" style="display:none;">
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="edit-modal-overlay">
+        <div class="modal modal--editor modal--editor-general">
+            <div class="modal-header">
+                <h2 class="modal-title" id="edit-modal-header-title">일반 노트 편집</h2>
+                <button class="close-btn" id="close-edit-modal" aria-label="닫기">&times;</button>
+            </div>
+            <div class="modal-body-scroll modal-body-scroll--white">
+                <div id="edit-dropdown-container" class="editor-card-box">
+                    <label class="modal-field-label">편집할 목차 선택 (교과서 및 부록)</label>
+                    <div id="custom-dropdown-general" class="custom-dropdown">
+                        <div class="dropdown-toggle">선택하세요</div>
+                        <div class="dropdown-menu"><input type="text" class="dropdown-search" placeholder="목차 검색..."><ul class="dropdown-options-container"></ul></div>
+                    </div>
+                </div>
+                <div class="modal-tab-menu editor-subtabs" role="tablist" aria-label="편집 탭">
+                    <button type="button" class="modal-tab-btn active" data-target="edit-tab-note">
+                        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+                        <span>본문내용</span>
+                    </button>
+                    <button type="button" class="modal-tab-btn" data-target="edit-tab-summary">
+                        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.4L19 10.2l-5.2 1.8L12 17.4l-1.8-5.4L5 10.2l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>
+                        <span>제미나이</span>
+                    </button>
+                    <button type="button" class="modal-tab-btn" data-target="edit-tab-practice">
+                        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                        <span>나의 정리</span>
+                    </button>
+                </div>
+                <div id="edit-tab-note" class="modal-tab-content active"><textarea id="edit-note-textarea" placeholder="본문 내용을 입력하세요..."></textarea></div>
+                <div id="edit-tab-summary" class="modal-tab-content"><textarea id="edit-summary-textarea" placeholder="제미나이 정리 내용을 입력하세요..."></textarea></div>
+                <div id="edit-tab-practice" class="modal-tab-content"><textarea id="edit-practice-textarea" placeholder="나의 정리 내용을 입력하세요..."></textarea></div>
+            </div>
+            <div class="modal-footer editor-footer">
+                <button type="button" class="btn btn-gemini" id="gemini-general-btn">제미나이</button>
+                <button type="button" class="btn btn-copy" id="copy-general-btn">복사하기</button>
+                <button type="button" class="btn btn-save" id="save-btn">저장하기</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="wb-edit-modal-overlay">
+        <div class="modal modal--editor modal--editor-wb">
+            <div class="modal-header">
+                <h2 class="modal-title">연습서 노트 편집</h2>
+                <button class="close-btn" id="close-wb-edit-modal" aria-label="닫기">&times;</button>
+            </div>
+            <div class="modal-body-scroll modal-body-scroll--white">
+                <div class="editor-card-box">
+                    <label class="modal-field-label">편집할 연습서 선택</label>
+                    <div id="custom-dropdown-wb" class="custom-dropdown">
+                        <div class="dropdown-toggle">선택하세요</div>
+                        <div class="dropdown-menu"><input type="text" class="dropdown-search" placeholder="연습서 검색..."><ul class="dropdown-options-container"></ul></div>
+                    </div>
+                </div>
+                <div class="modal-tab-menu editor-subtabs" role="tablist" aria-label="연습서 편집 탭">
+                    <button type="button" class="modal-tab-btn active" data-target="wb-tab-note">
+                        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+                        <span>본문내용</span>
+                    </button>
+                    <button type="button" class="modal-tab-btn" data-target="wb-tab-summary">
+                        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.4L19 10.2l-5.2 1.8L12 17.4l-1.8-5.4L5 10.2l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>
+                        <span>제미나이</span>
+                    </button>
+                    <button type="button" class="modal-tab-btn" data-target="wb-tab-practice">
+                        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                        <span>나의 정리</span>
+                    </button>
+                </div>
+                <div id="wb-tab-note" class="modal-tab-content active"><textarea id="wb-note-textarea" placeholder="본문 내용을 입력하세요..."></textarea></div>
+                <div id="wb-tab-summary" class="modal-tab-content"><textarea id="wb-summary-textarea" placeholder="제미나이 정리 내용을 입력하세요..."></textarea></div>
+                <div id="wb-tab-practice" class="modal-tab-content"><textarea id="wb-practice-textarea" placeholder="나의 정리 내용을 입력하세요..."></textarea></div>
+                <div class="related-links-box">
+                    <label class="modal-field-label">관련 교과서 연결 (최대 3개)</label>
+                    <div class="related-links-stack">
+                        <div id="custom-dropdown-rel1" class="custom-dropdown"><div class="dropdown-toggle">- 관련 교과서 선택 안함 -</div><div class="dropdown-menu"><input type="text" class="dropdown-search" placeholder="교과서 검색..."><ul class="dropdown-options-container"></ul></div></div>
+                        <div id="custom-dropdown-rel2" class="custom-dropdown"><div class="dropdown-toggle">- 관련 교과서 선택 안함 -</div><div class="dropdown-menu"><input type="text" class="dropdown-search" placeholder="교과서 검색..."><ul class="dropdown-options-container"></ul></div></div>
+                        <div id="custom-dropdown-rel3" class="custom-dropdown"><div class="dropdown-toggle">- 관련 교과서 선택 안함 -</div><div class="dropdown-menu"><input type="text" class="dropdown-search" placeholder="교과서 검색..."><ul class="dropdown-options-container"></ul></div></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer editor-footer">
+                <button type="button" class="btn btn-gemini" id="gemini-btn">제미나이</button>
+                <button type="button" class="btn btn-copy" id="copy-btn">복사하기</button>
+                <button type="button" class="btn btn-save-wb" id="save-wb-btn">저장하기</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="gemini-modal-overlay">
+        <div class="modal modal--gemini">
+            <div class="modal-header">
+                <h2 class="modal-title" id="gemini-modal-title" style="color:#7C3AED;">제미나이 질문 작성</h2>
+                <button class="close-btn" id="close-gemini-modal">&times;</button>
+            </div>
+            <div class="modal-body-scroll"><textarea id="gemini-prompt-textarea"></textarea></div>
+            <div class="modal-footer"><button class="btn btn-save-wb" id="save-gemini-btn">적용하기</button></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="related-modal-overlay">
+        <div class="modal modal--related">
+            <div class="modal-header">
+                <h2 class="modal-title" id="related-modal-title" style="color:var(--sage-green);">교과서 본문</h2>
+                <button class="close-btn" id="close-related-modal">&times;</button>
+            </div>
+            <div class="modal-body-scroll modal-body-scroll--white">
+                <div class="map-bar rel-audio-bar">
+                    <audio id="rel-audio-player" preload="metadata" playsinline></audio>
+                    <div class="map-controls rel-audio-controls">
+                        <button type="button" class="map-btn map-btn--svg" id="rel-audio-prev-btn"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><text x="18" y="15" text-anchor="middle" font-size="11" font-weight="800" fill="currentColor" stroke="none">P</text><path d="M27 25H10" stroke-width="2.4"/><path d="M15 20l-5 5 5 5" stroke-width="2.4"/></svg></button>
+                        <button type="button" class="map-btn map-btn--svg" id="rel-audio-back-btn"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 14.5A8.5 8.5 0 1 1 10 21.5" stroke-width="2.2"/><path d="M9.5 10.5v4.5h4.5" stroke-width="2.2"/><text x="18.5" y="23.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="currentColor" stroke="none">10</text></svg></button>
+                        <button type="button" class="map-btn map-btn--play" id="rel-audio-play-btn"><svg viewBox="0 0 24 24" fill="#FDE68A"><path d="M7.5 5.5v13l11-6.5-11-6.5z"/></svg></button>
+                        <button type="button" class="map-btn map-btn--play" id="rel-audio-pause-btn" style="display:none;"><svg viewBox="0 0 24 24" fill="#FDE68A"><rect x="6.5" y="5.5" width="4" height="13" rx="1"/><rect x="13.5" y="5.5" width="4" height="13" rx="1"/></svg></button>
+                        <button type="button" class="map-btn" id="rel-audio-stop-btn"><svg class="ui-ico" style="width:14px;height:14px;" viewBox="0 0 24 24" fill="#334155"><rect x="5" y="5" width="14" height="14" rx="2"/></svg></button>
+                        <button type="button" class="map-btn map-btn--svg" id="rel-audio-fwd-btn"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M25.5 14.5A8.5 8.5 0 1 0 26 21.5" stroke-width="2.2"/><path d="M26.5 10.5v4.5H22" stroke-width="2.2"/><text x="17.5" y="23.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="currentColor" stroke="none">10</text></svg></button>
+                        <button type="button" class="map-btn map-btn--svg" id="rel-audio-next-btn"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><text x="18" y="15" text-anchor="middle" font-size="11" font-weight="800" fill="currentColor" stroke="none">N</text><path d="M9 25h17" stroke-width="2.4"/><path d="M21 20l5 5-5 5" stroke-width="2.4"/></svg></button>
+                    </div>
+                    <div class="map-progress-wrap rel-audio-progress-wrap">
+                        <span class="map-time" id="rel-audio-current">00:00</span>
+                        <div class="map-range-container"><div class="map-range-fill" id="rel-audio-bar"></div><input type="range" class="map-range-input" id="rel-audio-slider" value="0" min="0" max="100" step="0.1"></div>
+                        <span class="map-time" id="rel-audio-duration">00:00</span>
+                    </div>
+                    <span class="map-status" id="rel-audio-status">대기 중</span>
+                </div>
+                <div class="rel-tab-row">
+                    <div class="modal-tab-menu">
+                        <button type="button" class="modal-tab-btn active" data-target="rel-tab-note">본문내용</button>
+                        <button type="button" class="modal-tab-btn" data-target="rel-tab-summary">제미나이</button>
+                        <button type="button" class="modal-tab-btn" data-target="rel-tab-practice">나의 정리</button>
+                    </div>
+                    <div class="rel-actions-right">
+                        <button type="button" class="reader-action-btn" id="rel-check-btn"><span class="btn-icon"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg></span><span class="btn-label">완료</span></button>
+                        <button type="button" class="reader-action-btn btn-edit" id="rel-edit-btn"><span class="btn-icon"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span><span class="btn-label">편집</span></button>
+                    </div>
+                </div>
+                <div id="rel-tab-note" class="modal-tab-content active rel-pane"></div>
+                <div id="rel-tab-summary" class="modal-tab-content rel-pane"></div>
+                <div id="rel-tab-practice" class="modal-tab-content rel-pane"></div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-close-dark" id="related-modal-close-btn">닫기</button></div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast">저장되었습니다.</div>
+
+    <script src="./js/storage.js"></script>
+    <script src="./js/toc-data.js"></script>
+    <script src="./js/app.js"></script>
+</body>
+</html>
