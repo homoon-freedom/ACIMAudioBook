@@ -471,6 +471,25 @@ textarea { width: 100%; flex: 1; min-height: 260px; padding: 14px; border: 1px s
     color: rgba(253, 230, 138, 0.88);
     font-size: 26px;
 }
+.modal--editor-gemini {
+    border-color: rgba(245, 158, 11, 0.72);
+    box-shadow: 0 18px 48px rgba(9, 15, 32, 0.52), 0 0 0 1px rgba(253, 230, 138, 0.22);
+}
+.modal--editor-gemini .modal-header {
+    background: linear-gradient(135deg, #090F20 0%, #162447 55%, #2B3D6B 100%);
+    border-bottom: 1.5px solid rgba(253, 230, 138, 0.65);
+}
+.modal--editor-gemini .modal-title {
+    color: #FDE68A !important;
+}
+.modal--editor-gemini textarea {
+    border-color: rgba(217, 119, 6, 0.35);
+}
+.modal--editor-gemini textarea:focus {
+    border-color: #D97706;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16);
+}
+
 .editor-card-box,
 .modal--editor .related-links-box {
     background: #F8FAFC;
@@ -531,6 +550,54 @@ textarea { width: 100%; flex: 1; min-height: 260px; padding: 14px; border: 1px s
     background: #F8FAFC;
     border-top: 1px solid #E2E8F0;
     padding: 12px 20px;
+    gap: 8px;
+}
+.modal-footer.editor-footer .btn {
+    background: #F1F5F9;
+    border: 1px solid #CBD5E1;
+    color: #334155;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 8px;
+    box-shadow: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+.modal-footer.editor-footer .btn .ui-ico {
+    width: 15px;
+    height: 15px;
+}
+.modal-footer.editor-footer .btn:hover {
+    background: #FFFFFF;
+}
+.modal-footer.editor-footer .btn-gemini {
+    border-color: #C4B5FD;
+    color: #6D28D9;
+}
+.modal-footer.editor-footer .btn-copy {
+    border-color: #CBD5E1;
+    color: #475569;
+}
+.modal-footer.editor-footer .btn-save {
+    background: #FFFFFF;
+    border-color: var(--sage-green);
+    color: var(--sage-green);
+}
+.modal-footer.editor-footer .btn-save-wb {
+    background: #FFFFFF;
+    border-color: var(--wb-color);
+    color: var(--wb-color);
+}
+.modal-footer.editor-footer .btn-apply-gemini {
+    background: #FFFFFF;
+    border-color: #D97706;
+    color: #B45309;
+}
+.modal-footer.editor-footer .btn-apply-gemini:hover {
+    background: #FFFBEB;
 }
 
 .custom-dropdown { position: relative; width: 100%; }
